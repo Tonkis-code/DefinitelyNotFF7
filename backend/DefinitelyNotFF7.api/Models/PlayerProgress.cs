@@ -2,6 +2,6 @@
 {
     public class PlayerProgress
     {
-        public required List<string> UnlockedAbilities { get; set; }
+        public required List<AbilityType> UnlockedAbilities { get; set; }
     }
 }
