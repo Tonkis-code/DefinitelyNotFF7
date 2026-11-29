@@ -2,7 +2,7 @@
 {
     public class BattleActionRequest
     {
-        public string? Ability { get; set; }
+        public AbilityType? Ability { get; set; }
         public required BattleActionType Type { get; set; }
     }
 }

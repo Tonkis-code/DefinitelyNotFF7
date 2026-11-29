@@ -106,13 +106,13 @@ namespace DefinitelyNotFF7.api.Controllers
 
                 case BattleActionType.Ability:
 
-                    if (string.IsNullOrWhiteSpace(request.Ability))
+                    if (request.Ability == null)
                     {
                         return BadRequest("No ability chosen.");
                     }
 
                     if (_gameState.CurrentProgress == null ||
-                        !_gameState.CurrentProgress.UnlockedAbilities.Contains(request.Ability))
+                        !_gameState.CurrentProgress.UnlockedAbilities.Contains(request.Ability.Value))
                     {
                         return BadRequest("Ability is not unlocked.");
                     }
@@ -120,11 +120,11 @@ namespace DefinitelyNotFF7.api.Controllers
                     {
                         switch (request.Ability)
                         {
-                            case "Braver":
+                            case AbilityType.Braver:
                                 battleService.Braver(_gameState.CurrentBattle);
                                 break;
 
-                            case "FocusedThrust":
+                            case AbilityType.FocusedThrust:
                                 battleService.FocusedThrust(_gameState.CurrentBattle);
                                 break;
 

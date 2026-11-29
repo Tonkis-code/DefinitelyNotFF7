@@ -15,7 +15,7 @@ namespace DefinitelyNotFF7.api.Services
         {
             var progress = new PlayerProgress
             {
-                UnlockedAbilities = new List<string> { "Braver" }
+                UnlockedAbilities = new List<AbilityType> { AbilityType.Braver }
             };
 
             return progress;
@@ -26,9 +26,9 @@ namespace DefinitelyNotFF7.api.Services
             if (_gameState.CurrentSession != null && _gameState.CurrentProgress != null)
             {
                 if (_gameState.CurrentSession.Character.Level >= 3 &&
-                    !_gameState.CurrentProgress.UnlockedAbilities.Contains("FocusedThrust"))
+                    !_gameState.CurrentProgress.UnlockedAbilities.Contains(AbilityType.FocusedThrust))
                 {
-                    _gameState.CurrentProgress.UnlockedAbilities.Add("FocusedThrust");
+                    _gameState.CurrentProgress.UnlockedAbilities.Add(AbilityType.FocusedThrust);
                 }
             }
         }
