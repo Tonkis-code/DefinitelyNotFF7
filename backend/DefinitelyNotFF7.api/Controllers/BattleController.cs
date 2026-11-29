@@ -16,7 +16,6 @@ namespace DefinitelyNotFF7.api.Controllers
         {
             _gameState = gameState;
             _battleOutcome = battleOutcome;
-
         }
 
         [HttpGet]
@@ -70,13 +69,13 @@ namespace DefinitelyNotFF7.api.Controllers
             return Ok(_gameState.CurrentBattle);
         }
 
-
         [HttpPost("turn")]
         public IActionResult TakeTurn([FromBody] BattleActionRequest request)
         {
             var healingService = new HealingService();
             var battleService = new BattleService();
 
+            // 1. Shared checks: an active run, a battle, and no winner yet.
             if (_gameState.CurrentSession == null || _gameState.CurrentSession.IsActive == false)
             {
                 return BadRequest("No active run. Start a new run first.");
@@ -92,8 +91,7 @@ namespace DefinitelyNotFF7.api.Controllers
                 return BadRequest("The battle is already over.");
             }
 
-
-
+            // 2. The player's action. A failed check returns early, so the enemy doesn't act.
             switch (request.Type)
             {
                 case BattleActionType.Attack:
@@ -104,8 +102,8 @@ namespace DefinitelyNotFF7.api.Controllers
                     battleService.Defend(_gameState.CurrentBattle);
                     break;
 
+                // Ability: needs a chosen ability that is unlocked, and enough ATB (thrown by BattleService).
                 case BattleActionType.Ability:
-
                     if (request.Ability == null)
                     {
                         return BadRequest("No ability chosen.");
@@ -116,6 +114,7 @@ namespace DefinitelyNotFF7.api.Controllers
                     {
                         return BadRequest("Ability is not unlocked.");
                     }
+
                     try
                     {
                         switch (request.Ability)
@@ -128,6 +127,7 @@ namespace DefinitelyNotFF7.api.Controllers
                                 battleService.FocusedThrust(_gameState.CurrentBattle);
                                 break;
 
+                            // Safety net: an unlocked ability with no case here, e.g. one added later.
                             default:
                                 return BadRequest("Unknown ability.");
                         }
@@ -155,9 +155,9 @@ namespace DefinitelyNotFF7.api.Controllers
 
                 default:
                     return BadRequest("Unknown action.");
-
             }
 
+            // 3. End of turn: the enemy hits back if alive, then check for a winner and rewards.
             if (_gameState.CurrentBattle.Enemy.CurrentHealth > 0)
             {
                 battleService.EnemyAttack(_gameState.CurrentBattle);
